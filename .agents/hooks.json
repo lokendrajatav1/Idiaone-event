@@ -1,0 +1,17 @@
+{
+  "ocai-contract-sync-reminder": {
+    "enabled": false,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .agents/scripts/verify-sync.mjs",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

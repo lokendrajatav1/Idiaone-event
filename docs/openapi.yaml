@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: OCAI Awards 2026 – Nomination & Management System API
+  version: 1.0.0
+  description: REST API for IdiaOne Events Round 02 MERN Assessment.
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: API health check
+      responses:
+        '200':
+          description: Healthy
+  /auth/register:
+    post:
+      summary: Register a new customer user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, mobile, password]
+              properties:
+                fullName: { type: string }
+                email: { type: string, format: email }
+                mobile: { type: string }
+                password: { type: string, minLength: 6 }
+      responses:
+        '201': { description: Registered }
+        '409': { description: Duplicate email }
+  /auth/login:
+    post:
+      summary: Login user or admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /auth/logout:
+    post:
+      summary: Logout and revoke active JWT
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      summary: Get current authenticated profile and quota
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User profile }
+  /awards:
+    get:
+      summary: List active award categories with server-side search, filter, and pagination
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: track
+          schema: { type: string }
+      responses:
+        '200': { description: Paginated active awards }
+  /nominations:
+    post:
+      summary: Submit a nomination (max 2 distinct categories; guardian required for 8-17)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [nominationType, nomineeName, awardCategory, ageGroup, mobile, email, socialProfileUrl, biography]
+              properties:
+                nominationType: { type: string, enum: [Self, Someone] }
+                nomineeName: { type: string }
+                awardCategory: { type: string }
+                ageGroup: { type: string, enum: ['8-17', '18-25', '26-35', '36-50', '50+'] }
+                mobile: { type: string }
+                email: { type: string, format: email }
+                socialProfileUrl: { type: string, format: uri }
+                biography: { type: string }
+                guardian:
+                  type: object
+                  properties:
+                    fullName: { type: string }
+                    relationship: { type: string }
+                    mobile: { type: string }
+                    email: { type: string, format: email }
+      responses:
+        '201': { description: Nomination created with OCAI-2026-XXXX ID }
+        '400': { description: Validation or category limit error }
+        '409': { description: Duplicate nomination }
+  /nominations/me:
+    get:
+      summary: Fetch authenticated user's nominations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [Pending, Accepted, Rejected] }
+      responses:
+        '200': { description: User nominations }
+  /admin/dashboard:
+    get:
+      summary: Fetch admin dashboard stats
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Dashboard summary }
+        '403': { description: Admin role required }
+  /admin/nominations:
+    get:
+      summary: Fetch all nominations with filters and pagination
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated nominations }
+  /admin/nominations/{id}/status:
+    patch:
+      summary: Accept or reject nomination with admin remarks
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [Accepted, Rejected] }
+                adminRemarks: { type: string }
+      responses:
+        '200': { description: Updated nomination }
+  /admin/awards:
+    get:
+      summary: List all awards (active & inactive)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Award categories }
+    post:
+      summary: Create award category
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Award category created }
+  /admin/awards/{id}:
+    patch:
+      summary: Update award details, eligibility, or active status
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated award category }
+  /admin/users:
+    get:
+      summary: List registered users
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated users }
+  /admin/users/{id}:
+    get:
+      summary: View user details and associated nominations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: User profile and nominations }

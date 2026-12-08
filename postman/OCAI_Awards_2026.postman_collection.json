@@ -1,0 +1,261 @@
+{
+  "info": {
+    "name": "OCAI Awards 2026 – Nomination & Management System",
+    "_postman_id": "ocai-awards-2026-collection",
+    "description": "Complete REST API collection covering Customer Auth, Award Listing, Nomination Business Rules, and Admin Management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "userToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "awardId", "value": "" },
+    { "key": "nominationId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "POST Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body?.data?.token) pm.environment.set('userToken', body.data.token);",
+                  "if (body?.data?.user?._id) pm.environment.set('userId', body.data.user._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Vikram Joshi\",\n  \"email\": \"vikram.joshi@ocaiawards-demo.example\",\n  \"mobile\": \"9820100055\",\n  \"password\": \"Demo@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "POST Login Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('userToken', body.data.token);",
+                  "pm.environment.set('userId', body.data.user._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"priya.nair@ocaiawards-demo.example\",\n  \"password\": \"Demo@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('adminToken', body.data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ocaiawards-demo.example\",\n  \"password\": \"Admin@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "GET Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customer Awards & Nominations",
+      "item": [
+        {
+          "name": "GET Active Award Categories (Paginated)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body?.data?.awards?.length > 0) pm.environment.set('awardId', body.data.awards[0]._id);",
+                  "if (body?.data?.awards?.length > 1) pm.environment.set('secondAwardId', body.data.awards[1]._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/awards?page=1&limit=10"
+          }
+        },
+        {
+          "name": "POST Submit Minor Nomination (8-17 with Guardian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Created 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Generates OCAI-2026 ID', () => pm.expect(body.data.nomination.nominationId).to.match(/^OCAI-2026-/));",
+                  "pm.environment.set('nominationId', body.data.nomination._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nominationType\": \"Someone\",\n  \"nomineeName\": \"Ishaan Verma\",\n  \"awardCategory\": \"{{awardId}}\",\n  \"ageGroup\": \"8-17\",\n  \"mobile\": \"9820100199\",\n  \"email\": \"ishaan.verma@ocaiawards-demo.example\",\n  \"socialProfileUrl\": \"https://github.com/ishaan-demo\",\n  \"biography\": \"15-year-old student developer building accessible Braille learning flashcard kits.\",\n  \"guardian\": {\n    \"fullName\": \"Sunita Verma\",\n    \"relationship\": \"Mother\",\n    \"mobile\": \"9820100198\",\n    \"email\": \"sunita.verma@ocaiawards-demo.example\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/nominations"
+          }
+        },
+        {
+          "name": "GET My Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/nominations/me?page=1&limit=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Management",
+      "item": [
+        {
+          "name": "GET Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "GET All Nominations (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/nominations?page=1&limit=10&status=Pending"
+          }
+        },
+        {
+          "name": "PATCH Update Nomination Status + Remarks",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"adminRemarks\": \"Verified portfolio and guardian consent. Approved for jury evaluation.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/nominations/{{nominationId}}/status"
+          }
+        },
+        {
+          "name": "POST Create Award Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Civic Digital Public Goods\",\n  \"track\": \"Technology\",\n  \"description\": \"Honors builders creating open-source digital infrastructure for public services.\",\n  \"eligibilityCriteria\": \"Open to teams and solo developers with an active public deployment in 2025-2026.\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/awards"
+          }
+        },
+        {
+          "name": "PATCH Update Award Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true,\n  \"eligibilityCriteria\": \"Updated eligibility criteria for OCAI Awards 2026.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/awards/{{awardId}}"
+          }
+        },
+        {
+          "name": "GET Registered Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users?page=1&limit=10"
+          }
+        },
+        {
+          "name": "GET User Details & Associated Nominations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/users/{{userId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

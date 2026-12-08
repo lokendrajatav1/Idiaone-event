@@ -1,0 +1,69 @@
+{
+  "note": "Strictly fictional sample dataset matching backend/src/seed/sampleData.ts",
+  "users": [
+    { "fullName": "Aarav Mehta", "email": "admin@ocaiawards-demo.example", "mobile": "9820100001", "role": "admin" },
+    { "fullName": "Priya Nair", "email": "priya.nair@ocaiawards-demo.example", "mobile": "9820100002", "role": "customer" },
+    { "fullName": "Rohan Kulkarni", "email": "rohan.kulkarni@ocaiawards-demo.example", "mobile": "9820100003", "role": "customer" },
+    { "fullName": "Ananya Deshmukh", "email": "ananya.deshmukh@ocaiawards-demo.example", "mobile": "9820100004", "role": "customer" },
+    { "fullName": "Kabir Sharma", "email": "kabir.sharma@ocaiawards-demo.example", "mobile": "9820100005", "role": "customer" }
+  ],
+  "awards": [
+    { "title": "AI & Emerging Tech Pioneer", "track": "Technology", "isActive": true },
+    { "title": "Young Digital Changemaker", "track": "Youth", "isActive": true },
+    { "title": "Community & Social Impact Leader", "track": "Social Impact", "isActive": true },
+    { "title": "Creative Storytelling & Media Excellence", "track": "Creative", "isActive": true },
+    { "title": "Startup & Entrepreneurship Trailblazer", "track": "Entrepreneurship", "isActive": true },
+    { "title": "Women in STEM Leadership", "track": "Leadership", "isActive": true },
+    { "title": "Sustainability & Green Innovation", "track": "Social Impact", "isActive": true },
+    { "title": "Legacy Print Media Honor (Archived)", "track": "Creative", "isActive": false }
+  ],
+  "nominations": [
+    {
+      "nominationId": "OCAI-2026-0001",
+      "submittedByEmail": "priya.nair@ocaiawards-demo.example",
+      "awardTitle": "AI & Emerging Tech Pioneer",
+      "nominationType": "Self",
+      "nomineeName": "Priya Nair",
+      "ageGroup": "26-35",
+      "status": "Accepted"
+    },
+    {
+      "nominationId": "OCAI-2026-0002",
+      "submittedByEmail": "rohan.kulkarni@ocaiawards-demo.example",
+      "awardTitle": "Young Digital Changemaker",
+      "nominationType": "Someone",
+      "nomineeName": "Mira Kulkarni",
+      "ageGroup": "8-17",
+      "guardian": { "fullName": "Rohan Kulkarni", "relationship": "Father", "mobile": "9820100003", "email": "rohan.kulkarni@ocaiawards-demo.example" },
+      "status": "Pending"
+    },
+    {
+      "nominationId": "OCAI-2026-0003",
+      "submittedByEmail": "ananya.deshmukh@ocaiawards-demo.example",
+      "awardTitle": "Creative Storytelling & Media Excellence",
+      "nominationType": "Self",
+      "nomineeName": "Ananya Deshmukh",
+      "ageGroup": "18-25",
+      "status": "Rejected"
+    },
+    {
+      "nominationId": "OCAI-2026-0004",
+      "submittedByEmail": "kabir.sharma@ocaiawards-demo.example",
+      "awardTitle": "Startup & Entrepreneurship Trailblazer",
+      "nominationType": "Someone",
+      "nomineeName": "Devika Iyer",
+      "ageGroup": "36-50",
+      "status": "Pending"
+    },
+    {
+      "nominationId": "OCAI-2026-0005",
+      "submittedByEmail": "ananya.deshmukh@ocaiawards-demo.example",
+      "awardTitle": "Sustainability & Green Innovation",
+      "nominationType": "Someone",
+      "nomineeName": "Arjun Joshi",
+      "ageGroup": "8-17",
+      "guardian": { "fullName": "Meera Joshi", "relationship": "Mother", "mobile": "9820100078", "email": "meera.joshi@ocaiawards-demo.example" },
+      "status": "Accepted"
+    }
+  ]
+}

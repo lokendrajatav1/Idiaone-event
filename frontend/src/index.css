@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", sans-serif;
+  --font-mono: "Manrope", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-style: normal;
+    background-color: #ffffff;
+    color: #18181b;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  code,
+  .font-mono {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  progress.ocai-progress {
+    appearance: none;
+    height: 6px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #e4e4e7;
+  }
+
+  progress.ocai-progress::-webkit-progress-bar {
+    background-color: #e4e4e7;
+    border-radius: 999px;
+  }
+
+  progress.ocai-progress::-webkit-progress-value {
+    background-color: #4e122c;
+    border-radius: 999px;
+    transition: width 250ms ease;
+  }
+
+  progress.ocai-progress::-moz-progress-bar {
+    background-color: #4e122c;
+    border-radius: 999px;
+  }
+
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
+}
